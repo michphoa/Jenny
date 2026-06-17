@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Chúc Hoa Ngủ Ngon Toàn <3</title>
+    <style>
+        /* Reset & Mobile Optimization */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #08071A 0%, #120E2E 40%, #211440 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Canvas for Performance-optimized Animations */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Main UI Container */
+        .container {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 24px;
+            width: 100%;
+            max-width: 380px;
+            transition: all 0.8s ease;
+        }
+
+        /* Glowing Moon & Core Visuals */
+        .moon-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 25px auto;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .moon {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fffae6 40%, #ffeb99 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(255, 235, 153, 0.6), 0 0 60px rgba(255, 215, 0, 0.3);
+        }
+
+        .heart-overlay {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            font-size: 32px;
+            animation: pulse 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px rgba(255, 75, 110, 0.8));
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            background: linear-gradient(45deg, #ffffff, #ffe066, #ff99bb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            opacity: 0;
+            transform: translateY(15px);
+            animation: fadeInUp 1.2s cubic-bezier(0.215, 0.610, 0.355, 1) forwards 0.4s;
+        }
+
+        .subtitle {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #d1cff5;
+            margin-bottom: 35px;
+            padding: 0 10px;
+            opacity: 0;
+            transform: translateY(15px);
+            animation: fadeInUp 1.2s cubic-bezier(0.215, 0.610, 0.355, 1) forwards 0.8s;
+        }
+
+        /* Interactive Action Button */
+        .cta-btn {
+            padding: 14px 36px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(45deg, #ff6b8b, #ff8e71);
+            border: none;
+            border-radius: 30px;
+            box-shadow: 0 6px 20px rgba(255, 107, 139, 0.4), 0 0 0 0px rgba(255, 107, 139, 0.2);
+            cursor: pointer;
+            outline: none;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(15px);
+            animation: fadeInUp 1.2s cubic-bezier(0.215, 0.610, 0.355, 1) forwards 1.2s, buttonPulse 2s infinite 2.5s;
+            transition: transform 0.2s;
+        }
+
+        .cta-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Glassmorphism Romantic Letter Box */
+        .letter-card {
+            position: absolute;
+            background: rgba(18, 15, 46, 0.75);
+            /* iOS compatibility support for blur */
+            -webkit-backdrop-filter: blur(15px);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 30px 24px;
+            width: 88%;
+            max-width: 340px;
+            z-index: 5;
+            opacity: 0;
+            transform: scale(0.85) translateY(30px);
+            pointer-events: none;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(255, 255, 255, 0.05);
+        }
+
+        .letter-card.active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        .letter-content {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #f0edff;
+            text-align: center;
+        }
+
+        .letter-content p {
+            margin-bottom: 12px;
+        }
+
+        .letter-content .highlight {
+            color: #ff99bb;
+            font-weight: 600;
+            text-shadow: 0 0 8px rgba(255, 153, 187, 0.4);
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #b5b2dd;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-btn:active {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        /* Ambient Floating Particles (Hearts/Stars) */
+        .ambient-particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+            animation: floatUp linear forwards;
+        }
+
+        /* Keyframes Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(255, 75, 110, 0.7)); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 18px rgba(255, 75, 110, 0.9)); }
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes buttonPulse {
+            0% { box-shadow: 0 6px 20px rgba(255, 107, 139, 0.4), 0 0 0 0px rgba(255, 107, 139, 0.4); }
+            70% { box-shadow: 0 6px 20px rgba(255, 107, 139, 0.4), 0 0 0 12px rgba(255, 107, 139, 0); }
+            100% { box-shadow: 0 6px 20px rgba(255, 107, 139, 0.4), 0 0 0 0px rgba(255, 107, 139, 0); }
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) translateX(0) scale(0.5) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% {
+                transform: translateY(-10vh) translateX(var(--drift)) scale(1.2) rotate(var(--rotation));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Stars & Shooting Stars Layer -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Base Screen Content -->
+    <div class="container" id="mainContainer">
+        <div class="moon-container">
+            <div class="moon"></div>
+            <div class="heart-overlay">💖</div>
+        </div>
+        <h1>Chúc Hoa Xinh Gái Ngủ Ngon ✨</h1>
+        <p class="subtitle">Đêm muộn rồi, công chúa nhỏ của anh thả lỏng cơ thể, bỏ điện thoại xuống và chuẩn bị chìm vào giấc ngủ thật êm đềm nhé...</p>
+        <button class="cta-btn" onclick="openSecretLetter()">Mở quà ngủ ngon nè</button>
+    </div>
+
+    <!-- Hidden Message Card -->
+    <div class="letter-card" id="letterCard">
+        <div class="letter-content">
+            <p>Gửi <span class="highlight">Hoa xinh gái</span> siêu cấp đáng yêu của anh 🥰,</p>
+            <p>Hôm nay em đã vất vả nhiều rồi. Hãy gói lại tất cả mệt mỏi của ngày hôm nay và gửi vào những vì sao ngoài kia nhé.</p>
+            <p>Chúc em có một giấc ngủ thật sâu, những giấc mơ thật ngọt ngào và tràn ngập sự bình yên. Anh luôn ở đây bên em. 💕</p>
+            <p class="highlight" style="margin-top: 15px; font-style: italic;">Moahh~ Good night! 💋</p>
+        </div>
+        <button class="close-btn" onclick="closeSecretLetter()">Nhắm mắt ngủ thôi</button>
+    </div>
+
+    <script>
+        // High-Performance Starfield Canvas Implementation
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        let shootingStars = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+
+        // Star Blueprint (Twinkling Stars)
+        class Star {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height; // Spread initially across full screen
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = 0;
+                this.size = Math.random() * 1.8;
+                this.twinkleFactor = Math.random() * Math.PI * 2;
+                this.speed = 0.01 + Math.random() * 0.02;
+            }
+            update() {
+                this.twinkleFactor += this.speed;
+            }
+            draw() {
+                let alpha = 0.3 + Math.abs(Math.sin(this.twinkleFactor)) * 0.7;
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cross glow for specialized bigger stars
+                if (this.size > 1.5 && alpha > 0.7) {
+                    ctx.fillStyle = `rgba(255, 255, 210, ${alpha * 0.4})`;
+                    ctx.fillRect(this.x - this.size * 3, this.y, this.size * 6, 0.5);
+                    ctx.fillRect(this.x, this.y - this.size * 3, 0.5, this.size * 6);
+                }
+            }
+        }
+
+        // Shooting Star Blueprint (Lãng mạn & Ngẫu nhiên)
+        class ShootingStar {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width * 0.8;
+                this.y = Math.random() * canvas.height * 0.4;
+                this.length = 40 + Math.random() * 50;
+                this.speed = 6 + Math.random() * 6;
+                this.angle = 0.6; // ~35 degrees diagonal down-right movement
+                this.opacity = 1;
+                this.active = false;
+                // Random trigger delay
+                this.delay = Math.random() * 400; 
+            }
+            update() {
+                if (!this.active) {
+                    this.delay--;
+                    if (this.delay <= 0) this.active = true;
+                    return;
+                }
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+                this.opacity -= 0.015;
+                if (this.opacity <= 0 || this.x > canvas.width || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+            draw() {
+                if (!this.active) return;
+                ctx.save();
+                ctx.opacity = this.opacity;
+                let gradient = ctx.createLinearGradient(
+                    this.x, this.y, 
+                    this.x - Math.cos(this.angle) * this.length, 
+                    this.y - Math.sin(this.angle) * this.length
+                );
+                gradient.addColorStop(0, `rgba(255, 255, 255, ${this.opacity})`);
+                gradient.addColorStop(0.3, `rgba(255, 235, 153, ${this.opacity * 0.6})`);
+                gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(
+                    this.x - Math.cos(this.angle) * this.length, 
+                    this.y - Math.sin(this.angle) * this.length
+                );
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        // Initialize Entities
+        for (let i = 0; i < 100; i++) {
+            stars.push(new Star());
+        }
+        for (let i = 0; i < 2; i++) {
+            shootingStars.push(new ShootingStar());
+        }
+
+        // Main Animation Loop running smoothly at 60fps
+        function renderLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+
+            shootingStars.forEach(sStar => {
+                sStar.update();
+                sStar.draw();
+            });
+
+            requestAnimationFrame(renderLoop);
+        }
+        renderLoop();
+
+        // DOM Interactive Control Logic
+        const mainContainer = document.getElementById('mainContainer');
+        const letterCard = document.getElementById('letterCard');
+
+        function openSecretLetter() {
+            mainContainer.style.opacity = '0.2';
+            mainContainer.style.transform = 'scale(0.95)';
+            mainContainer.style.pointerEvents = 'none';
+            letterCard.classList.add('active');
+
+            // Burst a cascade of romantic elements upon opening
+            for (let i = 0; i < 20; i++) {
+                setTimeout(spawnRomanticParticle, i * 60);
+            }
+        }
+
+        function closeSecretLetter() {
+            mainContainer.style.opacity = '1';
+            mainContainer.style.transform = 'scale(1)';
+            mainContainer.style.pointerEvents = 'auto';
+            letterCard.classList.remove('active');
+        }
+
+        // DOM Particle Generator for Romantic Floating Accents
+        function spawnRomanticParticle() {
+            const p = document.createElement('div');
+            p.classList.add('ambient-particle');
+            
+            const pool = ['💖', '✨', '🌸', '💕', '🌙', '🥰'];
+            p.innerText = pool[Math.floor(Math.random() * pool.length)];
+            
+            // Random styling for authentic drifting feel
+            p.style.left = Math.random() * 100 + 'vw';
+            const duration = 4 + Math.random() * 4;
+            p.style.animationDuration = duration + 's';
+            p.style.fontSize = (14 + Math.random() * 18) + 'px';
+            
+            // Custom CSS properties passed into keyframe math
+            p.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+            p.style.setProperty('--rotation', (Math.random() * 360) + 'deg');
+
+            document.body.appendChild(p);
+
+            // Housekeeping: remove node from DOM after completion
+            setTimeout(() => {
+                p.remove();
+            }, duration * 1000);
+        }
+
+        // Slow background ambient loop to sustain romantic environment
+        setInterval(spawnRomanticParticle, 1800);
+    </script>
+</body>
+</html>
